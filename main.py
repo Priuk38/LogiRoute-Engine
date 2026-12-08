@@ -3,6 +3,7 @@
 from config import APP_NAME, APP_VERSION
 from modules.data_loader import load_dataset
 from modules.intake import register_package
+from modules.hash_table import HashTable
 
 def display_menu():
     print("\n" + "=" * 55)
@@ -19,7 +20,7 @@ def display_menu():
     print("0. Keluar dari Sistem")
     print("=" * 55)
 
-def package_registration(inventory):
+def package_registration(inventory, hash_table):
     print("\n=== REGISTRASI PAKET BARU ===")
     data = {
         "kode_barang": input("Kode barang         : "),
@@ -37,7 +38,8 @@ def package_registration(inventory):
         package = register_package(
             data, 
             inventory, 
-            rack_tujuan
+            rack_tujuan,
+            hash_table
         )
 
         print("\nRegistrasi berhasil!")
@@ -58,7 +60,11 @@ def main():
 
     try:
         inventory = load_dataset()
+        hash_table = HashTable()
+        for package in inventory:
+            hash_table.insert(package)
         print(f"Berhasil memuat {len(inventory)} paket dari CSV.")
+        print("Data berhasil dimasukkan ke Custom Hash Table.")
     except (FileNotFoundError, ValueError) as error:
         print("Gagal memuat dataset:", error)
         return
@@ -67,7 +73,7 @@ def main():
         display_menu()
         choice = input("Pilih Menu [0-8]: ").strip()
         if choice == "1":
-            package_registration(inventory)
+            package_registration(inventory, hash_table)
         elif choice == "2":
             print("\nCustom Hash Table belum diintegrasikan.")
         elif choice == "3":
@@ -82,12 +88,27 @@ def main():
             print("Modul Benchmark belum diintegrasikan.")
         elif choice == "8":
             try:
-                inventory = load_dataset()
+                #Memuat ulang dataset resmi
+                new_inventory = load_dataset()
+
+                #Membuat Hah Table baru
+                new_hash_table = HashTable()
+
+                #Memasukkan seluruh data CSV ke Hash Table
+                for package in new_inventory:
+                    new_hash_table.insert(package)
+
+                #Mengganti data lama setelah proses berhasil
+                inventory = new_inventory
+                hash_table = new_hash_table
+
+                print("\nData berhasil di-reset!")
+                print("Total inventaris:", len(inventory))
                 print(
-                    "\nData berhasil dimuat ulang. "
-                    f"Total paket: {len(inventory)}"
+                    "Total Hash Table:",
+                    sum(len(chain) for chain in hash_table.table)
                 )
-            except(FileNotFoundError, ValueError) as error:
+            except (FileNotFoundError, ValueError) as error:
                 print("Gagal memuat ulang dataset:", error)
         elif choice == "0":
             print("\nTerima kasih telah menggunakan LogiRoute Engine!")

@@ -4,11 +4,12 @@ from datetime import datetime
 from config import (
     CATEGORIES,
     PACKAGE_CONDITIONS,
-    CATEGORY_RACK_PREFIX,
     TRACKING_ID_LENGTH,
     MIN_TRACKING_ID,
     MAX_TRACKING_ID
 )
+from modules.rack_mapping import get_rack_prefix
+from modules.hash_table import HashTable
 
 def generate_tracking_id(inventory):
     """Membuat Tracking ID unik sepanjang 5 digit."""
@@ -20,7 +21,7 @@ def generate_tracking_id(inventory):
 
     raise ValueError("Tracking ID sudah habis!")
 
-def register_package(data, inventory, rack_tujuan):
+def register_package(data, inventory, rack_tujuan, hash_table):
     """Memvalidasi dan mendaftarkan paket baru."""
 
     #1. Validasi nama barang
@@ -61,7 +62,7 @@ def register_package(data, inventory, rack_tujuan):
         raise ValueError("Paket rusak ditolak!")
 
     #7. Validasi nomor rak dari modul rack_mapping
-    expected_prefix = CATEGORY_RACK_PREFIX[kategori]
+    expected_prefix = get_rack_prefix(kategori)
     if not rack_tujuan.startswith(expected_prefix):
         raise ValueError(f"Rak tujuan tidak sesuai kategori!")
     rack_number = rack_tujuan[len(expected_prefix):]
@@ -84,7 +85,8 @@ def register_package(data, inventory, rack_tujuan):
         "rak_tujuan": rack_tujuan
     }
 
-    #10. Menyimpan paket ke inventaris
+    #10. Menyimpan paket ke inventaris dan Hash Table
+    hash_table.insert(package)
     inventory.append(package)
 
     return package
