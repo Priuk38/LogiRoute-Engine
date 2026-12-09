@@ -13,6 +13,11 @@ Proyek akhir Algoritma dan Pemrograman: simulasi pengelolaan inventaris dan navi
 
 ## Dataset
 Gunakan CSV resmi dari dosen tanpa mengubah isi data. Seluruh baris dataset awal harus dimuat, termasuk paket berkondisi Rusak yang memiliki lokasi RETUR. Paket Rusak yang baru masuk melalui Intake tetap ditolak.
+## Struktur proyek
+Implementasi dibagi ke dalam modul pada direktori `modules/`. Detail penggunaan dan cara menjalankan program akan ditambahkan seiring pengembangan.
+
+## Dataset
+Gunakan file CSV resmi dari dosen tanpa mengubah isi data. Seluruh baris dataset awal harus dimuat, termasuk paket berkondisi Rusak yang memiliki lokasi RETUR. Paket Rusak yang baru masuk melalui proses Intake tetap ditolak.
 
 ## Kolaborasi
 - `main`: versi stabil.
