@@ -12,7 +12,7 @@ def linear_search_by_name(packages, keyword):
             results.append(package)
     return results
 
-def binary_search_by_resi_id(packages, target_id):
+def binary_search_by_resi_id(packages, target_id, validate_sorted=True):
     """Mencari paket berdasarkan Tracking ID."""
     target_id = int(target_id)
     #Validasi bahwa data sudah terurut.

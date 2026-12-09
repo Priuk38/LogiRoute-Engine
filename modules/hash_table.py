@@ -56,7 +56,6 @@ class HashTable:
 
     def display_table(self):
         """Menampilkan seluruh isi Hash Table."""
-        print("\n=== STATUS CUSTOM HASH TABLE ===")
         for index in range(self.size):
             chain = self.table[index]
             print(f"Index {index}:", end=" ")

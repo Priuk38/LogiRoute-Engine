@@ -52,6 +52,6 @@ WAREHOUSE_NODES = {
     "C": "Rak Aisle 1",
     "D": "Rak Aisle 2",
     "E": "Zona Cold Storage",
-    "F": "Area Packing",
+    "F": "Area Pengepakan",
     "G": "Dock Pengiriman"
 }

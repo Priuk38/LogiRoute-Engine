@@ -10,12 +10,17 @@ from modules.sorting import (bubble_sort_by_weight, selection_sort_by_expiry, qu
 from modules.searching import (linear_search_by_name, binary_search_by_resi_id)
 from modules.graph import (build_warehouse_graph, bfs_shortest_path, dfs_traversal)
 
+BENCHMARK_ITERATIONS = 100
+
 def measure_runtime(function, *args):
-    """Mengukur waktu eksekusi sebuah fungsi."""
-    start_time = time.perf_counter()
-    function(*args)
-    end_time = time.perf_counter()
-    return end_time - start_time
+    """Mengukur rata-rata runtime fungsi."""
+    total_time = 0
+    for _ in range(BENCHMARK_ITERATIONS):
+        start_time = time.perf_counter()
+        function(*args)
+        end_time = time.perf_counter()
+        total_time += end_time - start_time
+    return total_time / BENCHMARK_ITERATIONS
 
 def display_result(name, runtime, complexity):
     """Menampilkan hasil pengukuran runtime."""
@@ -30,10 +35,15 @@ def  run_benchmark():
         hash_table.insert(package)
     warehouse_graph = build_warehouse_graph()
     target_id = inventory[0]["resi_id"]
+    #Pastikan data benar-benar terurut sebelum benchmark.
+    for i in range(len(sorted_inventory) - 1):
+        if int(sorted_inventory[i]["resi_id"]) > int(sorted_inventory[i + 1]["resi_id"]):
+            raise ValueError("Data Binary belum terurut!")
     print("=" * 75)
     print("LOGIROUTE ENGINE - ALGORITHM BENCHMARK")
     print("=" * 75)
     print("Jumlah data inventaris:", len(inventory))
+    print("Jumlah pengulangan:", BENCHMARK_ITERATIONS)
     print("\n=== SORTING ALGHORITHMS ===")
     display_result(
         "Bubble Sort",
@@ -65,7 +75,8 @@ def  run_benchmark():
         measure_runtime(
             binary_search_by_resi_id,
             sorted_inventory,
-            target_id
+            target_id,
+            False
         ),
         "O(log n)"
     )
@@ -77,11 +88,12 @@ def  run_benchmark():
         ),
         "O(1) average"
     )
-    print("\n=== GRAPH ALGORITHMS ===")
+    print("\n=== GRAPH ALGHORITHMS ===")
     display_result(
         "BFS",
         measure_runtime(
-            bfs_shortest_path, warehouse_graph,
+            bfs_shortest_path, 
+            warehouse_graph,
             "A",
             "G"
         ),
