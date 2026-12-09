@@ -44,7 +44,7 @@ def  run_benchmark():
     print("=" * 75)
     print("Jumlah data inventaris:", len(inventory))
     print("Jumlah pengulangan:", BENCHMARK_ITERATIONS)
-    print("\n=== SORTING ALGHORITHMS ===")
+    print("\n=== SORTING ALGORITHMS ===")
     display_result(
         "Bubble Sort",
         measure_runtime(bubble_sort_by_weight, inventory),
@@ -88,7 +88,7 @@ def  run_benchmark():
         ),
         "O(1) average"
     )
-    print("\n=== GRAPH ALGHORITHMS ===")
+    print("\n=== GRAPH ALGORITHMS ===")
     display_result(
         "BFS",
         measure_runtime(
