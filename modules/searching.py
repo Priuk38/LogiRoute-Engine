@@ -16,11 +16,12 @@ def binary_search_by_resi_id(packages, target_id, validate_sorted=True):
     """Mencari paket berdasarkan Tracking ID."""
     target_id = int(target_id)
     #Validasi bahwa data sudah terurut.
-    for i in range(len(packages) - 1):
-        current_id = int(packages[i]["resi_id"])
-        next_id = int(packages[i + 1]["resi_id"])
-        if current_id > next_id:
-            raise ValueError("Data belum terurut! Jalankan Quick Sort terlebih dahulu.")
+    if validate_sorted:
+        for i in range(len(packages) - 1):
+            current_id = int(packages[i]["resi_id"])
+            next_id = int(packages[i + 1]["resi_id"])
+            if current_id > next_id:
+                raise ValueError("Data belum terurut! Jalankan Quick Sort terlebih dahulu.")
     low = 0
     high = len(packages) - 1
     while low <= high:
@@ -79,3 +80,8 @@ if __name__ == "__main__":
         print("Data berhasil divalidasi.")
     except ValueError as error:
         print("Validasi berhasil:", error)
+    print("\n=== BINARY SEARCH WITHOUT VALIDATION ===")
+    result = binary_search_by_resi_id(
+        sorted_inventory, 25613, validate_sorted=False
+    )
+    print("Paket ditemukan!" if result else "Paket tidak ditemukan.")
