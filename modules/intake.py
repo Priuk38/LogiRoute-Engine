@@ -9,11 +9,10 @@ from config import (
     MAX_TRACKING_ID
 )
 from modules.rack_mapping import get_rack_prefix
-from modules.hash_table import HashTable
 
 def generate_tracking_id(inventory):
     """Membuat Tracking ID unik sepanjang 5 digit."""
-    used_ids = {paket["resi_id"] for paket in inventory}
+    used_ids = {int(paket["resi_id"]) for paket in inventory}
 
     for tracking_id in range(MIN_TRACKING_ID, MAX_TRACKING_ID + 1):
         if tracking_id not in used_ids:
@@ -62,12 +61,16 @@ def register_package(data, inventory, rack_tujuan, hash_table):
         raise ValueError("Paket rusak ditolak!")
 
     #7. Validasi nomor rak dari modul rack_mapping
+    if not isinstance(rack_tujuan, str):
+        raise ValueError(f"Format rak tujuan tidak valid!")
+    rack_tujuan = rack_tujuan.strip()
     expected_prefix = get_rack_prefix(kategori)
     if not rack_tujuan.startswith(expected_prefix):
-        raise ValueError(f"Rak tujuan tidak sesuai kategori!")
+        raise ValueError("Rak tujuan tidak sesuai kategori!")
     rack_number = rack_tujuan[len(expected_prefix):]
     if not rack_number.isdigit():
         raise ValueError("Format nomor rak tidak valid!")
+    
     #8. Generate Tracking ID unik
     resi_id = generate_tracking_id(inventory)
     if len(str(resi_id)) != TRACKING_ID_LENGTH:
