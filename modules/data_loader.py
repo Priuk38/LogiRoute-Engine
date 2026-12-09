@@ -2,7 +2,7 @@ import csv
 from pathlib import Path
 
 #Kolom yang wajib tersedia dalaam CSV
-REQUIERED_COLUMNS = [
+REQUIRED_COLUMNS = [
     "resi_id",
     "kode_barang",
     "nama_barang",
@@ -30,7 +30,7 @@ def load_dataset(file_path=DATASET_PATH):
         reader = csv.DictReader(file)
 
         #Memeriksa nama kolom
-        if reader.fieldnames != REQUIERED_COLUMNS:
+        if reader.fieldnames != REQUIRED_COLUMNS:
             raise ValueError("Format kolom CSV tidak sesuai!")
 
         #Membaca setiap baris
@@ -41,9 +41,15 @@ def load_dataset(file_path=DATASET_PATH):
             berat = float(row["berat_kg"])
 
             #Validasi Tracking ID
-            if len(str(resi_id)) != 5:
+            if not resi_id.isdigit() or len(str(resi_id)) != 5:
                 raise ValueError(
                     f"Tracking ID tidak valid pada baris {row_number}"
+                )
+
+            #Validasi Tracking ID duplikat
+            if resi_id in used_ids:
+                raise ValueError(
+                    f"Tracking ID duplikat pada baris {row_number}: {resi_id}"
                 )
 
             #Validasi Berat
@@ -87,3 +93,40 @@ if __name__ == "__main__":
     print(f"Total paket  : {len(data)}")
     print(f"Paket Baik   : {total_baik}")
     print(f"Paket Rusak  : {total_rusak}")
+
+    print("\n=== DUPLICATE TRACKING ID TEST ===")
+
+    try:
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="",
+            suffix=".csv",
+            delete=False
+        ) as temp_file:
+            writer = csv.writer(temp_file)
+            writer.writerow(REQUIRED_COLUMNS)
+
+            writer.writerow([
+                "12345", "PKG-01", "Barang A", "Elektronik",
+                "0.5", "2027-01-01", "Baik", "R-101"
+            ])
+
+            writer.writerow([
+                "12345", "PKG-02", "Barang B", "Fashion",
+                "0.8", "2027-02-01", "Baik", "R-201"
+            ])
+
+            temp_path = Path(temp_file.name)
+
+        try:
+            load_dataset(temp_path)
+        except ValueError as error:
+            print(f"Validasi berhasil: {error}")
+        finally:
+            temp_path.unlink(missing_ok=True)
+
+    except Exception as error:
+        print(f"Terjadi kesalahan pengujian: {error}")
