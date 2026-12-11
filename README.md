@@ -226,7 +226,7 @@ The application provides the following menu options:
 
 | Algorithm | Best / Average Complexity | Worst Complexity |
 |---|---|---|
-| Bubble Sort | O(n) best case* | O(n²) |
+| Bubble Sort | O(n²) | O(n²) |
 | Selection Sort | O(n²) | O(n²) |
 | Quick Sort | O(n log n) average | O(n²) |
 | Linear Search | O(1) best case | O(n) |
