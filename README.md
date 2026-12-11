@@ -77,10 +77,12 @@ Quick Sort uses the last element as its pivot. Its worst-case time complexity is
 
 | Algorithm | Search Criteria | Time Complexity |
 |---|---|---|
-| Linear Search | Package Name (partial keyword supported) | O(n) |
-| Binary Search | Tracking ID | O(log n) |
+| Linear Search | Package Name (partial keyword supported) | Best: O(1), Average/Worst: O(n) |
+| Binary Search | Tracking ID | Best: O(1), Average/Worst: O(log n) |
 
-Binary Search requires sorted data. The application sorts the inventory using Quick Sort before performing the search.
+Binary Search requires sorted data. The application uses Quick Sort to sort the inventory by Tracking ID before performing the search.
+
+**Note:** The time required for Quick Sort is separate from the Binary Search runtime. Therefore, the overall process of sorting and searching takes additional time compared to the Binary Search algorithm alone.
 
 ### D. Graph Algorithms
 
@@ -110,6 +112,8 @@ The warehouse layout is represented using an **Adjacency List**.
 | R-3 | E |
 | RETUR | B |
 
+Implementation Note: BFS stores complete paths in its queue to reconstruct the shortest route. This introduces additional path-copying overhead compared to the standard predecessor-based BFS implementation.
+
 ### E. Performance Benchmarking
 
 The Benchmark module measures the average execution time of eight algorithms using Python's `time.perf_counter()`.
@@ -129,7 +133,9 @@ The measured algorithms include:
 
 The results are displayed in seconds alongside their theoretical time complexity.
 
-**Note:** Hash Table Search has an expected average complexity of O(1), while its worst-case complexity is O(n). Actual performance depends on the distribution of entries across the hash table's chains.
+**Benchmark Notes:**
+- Binary Search is measured using an already sorted inventory. The sorting process is excluded from its runtime measurement to evaluate the search algorithm independently.
+- Hash Table Search has an expected average complexity of O(1), while its worst-case complexity is O(n). Actual performance depends on the distribution of entries across the hash table's chains.
 
 ## 4. Project Structure
 
@@ -236,13 +242,19 @@ The application provides the following menu options:
 | BFS | O(V + E) | O(V + E) | O(V + E) |
 | DFS | O(V + E) | O(V + E) | O(V + E) |
 
-\*Expected Hash Table performance assumes a suitable hash distribution. Worst-case performance occurs when many entries collide into the same chain.
+*Expected Hash Table performance assumes a suitable hash distribution. Worst-case performance occurs when many entries collide into the same chain.*
 
 **Variables:**
 
 - `n` = Number of package records.
 - `V` = Number of graph vertices (warehouse nodes).
 - `E` = Number of graph edges.
+
+**Implementation Notes:**
+
+- Bubble Sort uses nested loops without early termination, resulting in O(n²) complexity even in the best case.
+- Binary Search operates on sorted data. The application performs Quick Sort before searching, but the sorting runtime is measured separately in the Benchmark module.
+- Hash Table Search has an expected O(1) complexity, but actual performance depends on the number of collisions and chain lengths.
 
 ## 10. Team Collaboration
 
