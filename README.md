@@ -13,7 +13,7 @@ The system simulates package registration, inventory management, package searchi
 - **Custom Hash Table:** Store and search package records using a custom Hash Table with Separate Chaining.
 - **Sorting Algorithms:** Organize inventory using Bubble Sort, Selection Sort, and Quick Sort.
 - **Searching Algorithms:** Find packages using Linear Search and Binary Search.
-- **Warehouse Navigation:** Calculate the shortest route using Breadth-First Search (BFS).
+- **Warehouse Navigation:** Find the shortest route using Breadth-First Search (BFS).
 - **Warehouse Patrol:** Traverse warehouse locations using Depth-First Search (DFS).
 - **Performance Benchmarking:** Measure algorithm runtime and compare theoretical time complexity using Big-O notation.
 
@@ -21,7 +21,7 @@ The system simulates package registration, inventory management, package searchi
 
 The project uses an official warehouse package dataset provided for the course.
 
-Dataset file:
+**Dataset file:**
 
 `data/data_paket_gudang.csv`
 
@@ -29,7 +29,7 @@ The CSV contains the following attributes:
 
 | Attribute | Data Type | Description |
 |---|---|---|
-| `resi_id` | Integer / Numeric String | Package Tracking ID |
+| `resi_id` | String (5 numeric digits) | Package Tracking ID |
 | `kode_barang` | String | Product Code |
 | `nama_barang` | String | Product Name |
 | `kategori` | String | Product Category |
@@ -45,7 +45,7 @@ The original dataset contains 100 package records:
 
 **Dataset Handling Rules:**
 
-- All original CSV records must be loaded without modifying their contents.
+- All original CSV records are loaded without modifying their contents.
 - Damaged packages in the initial dataset remain in the inventory with `RETUR` as their destination.
 - Newly registered damaged packages are rejected by the Intake module.
 
@@ -65,11 +65,13 @@ The Hash Table uses a custom list-of-lists structure to store package records.
 
 ### B. Sorting Algorithms
 
-| Algorithm | Sorting Criteria | Time Complexity |
+| Algorithm | Sorting Criteria | Average Time Complexity |
 |---|---|---|
 | Bubble Sort | Package Weight (`berat_kg`) | O(n²) |
 | Selection Sort | Expiration Date (`expired_date`) | O(n²) |
-| Quick Sort | Tracking ID (`resi_id`) | O(n log n) average |
+| Quick Sort | Tracking ID (`resi_id`) | O(n log n) |
+
+Quick Sort uses the last element as its pivot. Its worst-case time complexity is O(n²).
 
 ### C. Searching Algorithms
 
@@ -84,8 +86,8 @@ Binary Search requires sorted data. The application sorts the inventory using Qu
 
 The warehouse layout is represented using an **Adjacency List**.
 
-- BFS: Finds the shortest path based on the number of edges (hops).
-- DFS: Traverses warehouse locations for inspection.
+- **BFS:** Finds the shortest path based on the number of edges (hops).
+- **DFS:** Traverses connected warehouse locations for inspection.
 
 **Warehouse Nodes:**
 
@@ -127,7 +129,7 @@ The measured algorithms include:
 
 The results are displayed in seconds alongside their theoretical time complexity.
 
-**Note:** Hash Table Search has an expected average complexity of O(1), while its worst-case complexity is O(n).
+**Note:** Hash Table Search has an expected average complexity of O(1), while its worst-case complexity is O(n). Actual performance depends on the distribution of entries across the hash table's chains.
 
 ## 4. Project Structure
 
@@ -138,7 +140,6 @@ LogiRoute-Engine/
 │   └── data_paket_gudang.csv
 │
 ├── modules/
-│   ├── __init__.py
 │   ├── data_loader.py
 │   ├── intake.py
 │   ├── hash_table.py
@@ -224,20 +225,20 @@ The application provides the following menu options:
 
 ## 9. Time Complexity Summary
 
-| Algorithm | Best / Average Complexity | Worst Complexity |
-|---|---|---|
-| Bubble Sort | O(n²) | O(n²) |
-| Selection Sort | O(n²) | O(n²) |
-| Quick Sort | O(n log n) average | O(n²) |
-| Linear Search | O(1) best case | O(n) |
-| Binary Search | O(1) best case | O(log n) |
-| Custom Hash Table Search | O(1) expected average | O(n) |
-| BFS | O(V + E) | O(V + E) |
-| DFS | O(V + E) | O(V + E) |
+| Algorithm | Best Case | Average Case | Worst Case |
+|---|---|---|---|
+| Bubble Sort | O(n²) | O(n²) | O(n²) |
+| Selection Sort | O(n²) | O(n²) | O(n²) |
+| Quick Sort | O(n log n) | O(n log n) | O(n²) |
+| Linear Search | O(1) | O(n) | O(n) |
+| Binary Search | O(1) | O(log n) | O(log n) |
+| Custom Hash Table Search | O(1)* | O(1)* | O(n) |
+| BFS | O(V + E) | O(V + E) | O(V + E) |
+| DFS | O(V + E) | O(V + E) | O(V + E) |
 
-*Bubble Sort achieves O(n) best-case complexity when the implementation uses an early-termination optimization.*
+\*Expected Hash Table performance assumes a suitable hash distribution. Worst-case performance occurs when many entries collide into the same chain.
 
-Where:
+**Variables:**
 
 - `n` = Number of package records.
 - `V` = Number of graph vertices (warehouse nodes).
@@ -247,7 +248,7 @@ Where:
 
 The project uses Git and GitHub for version control and team collaboration.
 
-Branch conventions:
+**Branch conventions:**
 
 - `main`: Stable project version.
 - `dev`: Integration branch for completed features.
