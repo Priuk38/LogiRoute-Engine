@@ -1,5 +1,6 @@
 import csv
 from pathlib import Path
+import math
 
 #Kolom yang wajib tersedia dalaam CSV
 REQUIRED_COLUMNS = [
@@ -53,7 +54,7 @@ def load_dataset(file_path=DATASET_PATH):
                 )
 
             #Validasi Berat
-            if berat <= 0:
+            if not math.isfinite(berat) or berat <= 0:
                 raise ValueError(
                     f"Berat tidak valid pada baris {row_number}"
                 )

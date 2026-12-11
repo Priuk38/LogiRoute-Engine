@@ -105,3 +105,22 @@ if __name__ == "__main__":
         print("ERROR: Node tidak dikenal!")
     except ValueError as error:
         print("Validasi berhasil:", error)
+
+        print("\n=== DISCONNECTED GRAPH TEST ===")
+
+    disconnected_graph = {
+        "A": ["B"],
+        "B": ["A"],
+        "C": []
+    }
+
+    result = bfs_shortest_path(
+        disconnected_graph,
+        "A",
+        "C"
+    )
+
+    if result is None:
+        print("Disconnected Path: PASS")
+    else:
+        print("Disconnected Path: FAIL")

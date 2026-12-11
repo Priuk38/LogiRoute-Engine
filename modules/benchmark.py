@@ -12,12 +12,12 @@ from modules.graph import (build_warehouse_graph, bfs_shortest_path, dfs_travers
 
 BENCHMARK_ITERATIONS = 100
 
-def measure_runtime(function, *args):
+def measure_runtime(function, *args, **kwargs):
     """Mengukur rata-rata runtime fungsi."""
     total_time = 0
     for _ in range(BENCHMARK_ITERATIONS):
         start_time = time.perf_counter()
-        function(*args)
+        function(*args, **kwargs)
         end_time = time.perf_counter()
         total_time += end_time - start_time
     return total_time / BENCHMARK_ITERATIONS
@@ -58,7 +58,7 @@ def  run_benchmark():
     display_result(
         "Quick Sort",
         measure_runtime(quick_sort_by_resi_id, inventory),
-        "O(n log n) average"
+        "O(n log n) average, O(n^2) worst"
     )
     print("\n=== SEARCHING ALGORITHMS ===")
     display_result(
@@ -76,7 +76,7 @@ def  run_benchmark():
             binary_search_by_resi_id,
             sorted_inventory,
             target_id,
-            False
+            validate_sorted=False
         ),
         "O(log n)"
     )
@@ -86,7 +86,7 @@ def  run_benchmark():
             hash_table.search,
             target_id
         ),
-        "O(1) average"
+        "O(1) average, O(n) worst"
     )
     print("\n=== GRAPH ALGORITHMS ===")
     display_result(
