@@ -1,8 +1,9 @@
+
 import csv
 from pathlib import Path
 import math
 
-#Kolom yang wajib tersedia dalaam CSV
+# Kolom yang wajib tersedia dalam CSV
 REQUIRED_COLUMNS = [
     "resi_id",
     "kode_barang",
@@ -14,54 +15,70 @@ REQUIRED_COLUMNS = [
     "rak_tujuan"
 ]
 
-#Lokasi dataset
+# Lokasi dataset utama
 DATASET_PATH = (
     Path(__file__).resolve().parent.parent
     / "data"
     / "data_paket_gudang.csv"
 )
 
-def load_dataset(file_path=DATASET_PATH):
-    """Membaca dataset CSV dan mengembalikannya sebagai List of dictionary."""
-    inventory = []
-    used_ids = set()
+# Lokasi dataset paket baru
+NEW_PACKAGES_PATH = (
+    Path(__file__).resolve().parent.parent
+    / "data"
+    / "paket_baru.csv"
+)
 
-    #Membuka file CSV
-    with open(file_path, "r", encoding="utf-8-sig", newline="") as file:
+
+def _load_csv(file_path, inventory, used_ids):
+    """Membaca dan memvalidasi satu file CSV."""
+
+    with open(
+        file_path,
+        "r",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+
         reader = csv.DictReader(file)
 
-        #Memeriksa nama kolom
+        # Memeriksa nama kolom
         if reader.fieldnames != REQUIRED_COLUMNS:
-            raise ValueError("Format kolom CSV tidak sesuai!")
+            raise ValueError(
+                f"Format kolom CSV tidak sesuai: {file_path}"
+            )
 
-        #Membaca setiap baris
+        # Membaca setiap baris
         for row_number, row in enumerate(reader, start=2):
 
-            #Mengubah tipe data
+            # Mengubah tipe data
             resi_id = row["resi_id"]
             berat = float(row["berat_kg"])
 
-            #Validasi Tracking ID
-            if not resi_id.isdigit() or len(str(resi_id)) != 5:
+            # Validasi Tracking ID
+            if not resi_id.isdigit() or len(resi_id) != 5:
                 raise ValueError(
-                    f"Tracking ID tidak valid pada baris {row_number}"
+                    f"Tracking ID tidak valid pada baris "
+                    f"{row_number} di {file_path.name}"
                 )
 
-            #Validasi Tracking ID duplikat
+            # Validasi Tracking ID duplikat lintas CSV
             if resi_id in used_ids:
                 raise ValueError(
-                    f"Tracking ID duplikat pada baris {row_number}: {resi_id}"
+                    f"Tracking ID duplikat pada baris "
+                    f"{row_number}: {resi_id}"
                 )
 
-            #Validasi Berat
+            # Validasi berat
             if not math.isfinite(berat) or berat <= 0:
                 raise ValueError(
-                    f"Berat tidak valid pada baris {row_number}"
+                    f"Berat tidak valid pada baris "
+                    f"{row_number} di {file_path.name}"
                 )
 
             used_ids.add(resi_id)
 
-            #Membentuk Dictionary paket
+            # Membentuk dictionary paket
             paket = {
                 "resi_id": resi_id,
                 "kode_barang": row["kode_barang"],
@@ -75,11 +92,34 @@ def load_dataset(file_path=DATASET_PATH):
 
             inventory.append(paket)
 
+
+def load_dataset(file_path=DATASET_PATH):
+    """Memuat dataset utama dan paket baru."""
+
+    inventory = []
+    used_ids = set()
+
+    # Selalu membaca file yang diminta
+    _load_csv(file_path, inventory, used_ids)
+
+    # Jika menggunakan dataset utama,
+    # muat juga dataset paket baru jika tersedia.
+    if Path(file_path).resolve() == DATASET_PATH.resolve():
+
+        if NEW_PACKAGES_PATH.exists():
+            _load_csv(
+                NEW_PACKAGES_PATH,
+                inventory,
+                used_ids
+            )
+
     return inventory
 
-#Pengujian mandiri
+
+# Pengujian mandiri
 if __name__ == "__main__":
     data = load_dataset()
+
     total_baik = sum(
         1 for paket in data
         if paket["kondisi"] == "Baik"
@@ -107,6 +147,7 @@ if __name__ == "__main__":
             suffix=".csv",
             delete=False
         ) as temp_file:
+
             writer = csv.writer(temp_file)
             writer.writerow(REQUIRED_COLUMNS)
 
@@ -124,8 +165,10 @@ if __name__ == "__main__":
 
         try:
             load_dataset(temp_path)
+
         except ValueError as error:
             print(f"Validasi berhasil: {error}")
+
         finally:
             temp_path.unlink(missing_ok=True)
 

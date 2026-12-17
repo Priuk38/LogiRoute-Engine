@@ -11,6 +11,7 @@ from config import (
     MIN_TRACKING_ID,
     MAX_TRACKING_ID
 )
+from modules.storage import save_new_package
 
 from modules.rack_mapping import get_rack_prefix
 
@@ -126,7 +127,10 @@ def register_package(data, inventory, rack_tujuan, hash_table):
         "rak_tujuan": rack_tujuan
     }
 
-    # 10. Menyimpan paket ke Hash Table dan inventaris
+    # 10. Menyimpan paket ke CSV
+    save_new_package(package)
+
+    #11 Memasukkan paket ke Hash Table dan inventaris
     hash_table.insert(package)
     inventory.append(package)
 
